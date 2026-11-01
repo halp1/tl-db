@@ -213,8 +213,29 @@ for (const signal of ["SIGTERM", "SIGINT"] as const) {
   });
 }
 
+const rankThresholds = {
+  d: 0,
+  "d+": 800,
+  "c-": 1300,
+  c: 2000,
+  "c+": 3000,
+  "b-": 4200,
+  b: 5700,
+  "b+": 7400,
+  "a-": 9000,
+  a: 10500,
+  "a+": 12000,
+  "s-": 13800,
+  s: 15200,
+  "s+": 16500,
+  ss: 18000,
+  u: 20000,
+  x: 22500,
+  "x+": 24000,
+};
+
 try {
-  await uploadAll(store, 18_000, 5);
+  await uploadAll(store, rankThresholds["s"], 5);
   clearInterval(heartbeat);
   await report({ status: "ok", inserted });
   logger.success(`scrape finished, ${inserted} new replays, ${skipped} players skipped`);
