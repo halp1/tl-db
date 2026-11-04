@@ -21,18 +21,21 @@ const insertMany = db.transaction((rows: NonNullable<ReturnType<typeof parseRows
   for (const r of rows) statements.insertReplay.run(r.id, r.p1_uid, r.p2_uid, r.timestamp, r.format, r.size);
 });
 
-const replayCount = db.prepare<{ n: number }, []>(`SELECT COUNT(*) AS n FROM "replays"`);
+const replayCount = db.prepare<{ n: number; bytes: number }, []>(
+  `SELECT COUNT(*) AS n, COALESCE(SUM(size), 0) AS bytes FROM "replays"`,
+);
 
 const RUN_STALE_MS = 10 * 60_000;
 
 const scrapeStatus = () => {
   statements.expireRuns.run(Date.now() - RUN_STALE_MS);
-  const replays = replayCount.get()!.n;
+  const { n: replays, bytes } = replayCount.get()!;
   const latest = statements.latestRun.get();
-  if (!latest) return { status: "never" as const, replays };
+  if (!latest) return { status: "never" as const, replays, bytes };
   const lastSuccess = statements.latestSuccess.get();
   return {
     replays,
+    bytes,
     status: latest.status,
     started_at: latest.started_at,
     finished_at: latest.finished_at,
@@ -75,7 +78,11 @@ const home = () => {
   const html = homeTemplate
     .replace("{{status}}", statusText(s))
     .replace("{{status_kind}}", s.status)
-    .replace("{{replays}}", s.replays.toLocaleString("en-US"));
+    .replace("{{replays}}", s.replays.toLocaleString("en-US"))
+    .replace(
+      "{{gb}}",
+      (s.bytes / 1e9).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+    );
   return new Response(html, {
     headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" },
   });
