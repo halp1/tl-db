@@ -35,7 +35,11 @@ const retry = async <T>(fn: () => Promise<T>, attempts = 6): Promise<T> => {
 const ids = statements.pendingMigration.all(limit).map((r) => r.id);
 console.log(`${ids.length} pending${dryRun ? " (dry run)" : ""}`);
 
-let done = 0, failed = 0, fallback = 0, oldBytes = 0, newBytes = 0;
+let done = 0,
+  failed = 0,
+  fallback = 0,
+  oldBytes = 0,
+  newBytes = 0;
 const started = Date.now();
 
 await pool(ids, concurrency, async (id) => {

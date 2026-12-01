@@ -14,7 +14,9 @@ const maxdict = arg("maxdict", "112640")!;
 const dir = await mkdtemp(path.join(tmpdir(), "tlr-dict-"));
 const exclude = arg("exclude");
 const skip = new Set(exclude ? (await readFile(exclude, "utf8")).split("\n") : []);
-const ids = randomIds(n + skip.size).filter((id) => !skip.has(id)).slice(0, n);
+const ids = randomIds(n + skip.size)
+  .filter((id) => !skip.has(id))
+  .slice(0, n);
 const idsOut = arg("ids-out");
 if (idsOut) await writeFile(idsOut, ids.join("\n"));
 let done = 0;

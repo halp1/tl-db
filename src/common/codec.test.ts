@@ -33,7 +33,11 @@ const mk = (events: any[], extra: { results?: any; options?: any } = {}) => ({
             frames: 100,
             events,
             options: extra.options ?? { seed: 1, handling: { arr: 0, das: 6 } },
-            results: extra.results ?? { stats: { lines: 3 }, aggregatestats: { apm: 1.5 }, gameoverreason: "winner" },
+            results: extra.results ?? {
+              stats: { lines: 3 },
+              aggregatestats: { apm: 1.5 },
+              gameoverreason: "winner",
+            },
           },
         },
       ],
@@ -90,7 +94,18 @@ describe("codec", () => {
   });
 
   test("interaction_confirm dedupe and non matching confirms", async () => {
-    const g = (amt: number) => ({ type: "garbage", amt, gameid: 1, frame: 3, cid: 1, iid: 1, ackiid: 0, x: 2, y: 39, size: 1 });
+    const g = (amt: number) => ({
+      type: "garbage",
+      amt,
+      gameid: 1,
+      frame: 3,
+      cid: 1,
+      iid: 1,
+      ackiid: 0,
+      x: 2,
+      y: 39,
+      size: 1,
+    });
     await roundTrip(
       mk([
         ige(5, 0, "interaction", g(4), 3),
@@ -98,7 +113,11 @@ describe("codec", () => {
         ige(12, 2, "interaction_confirm", g(5), 3),
         ige(13, 3, "interaction_confirm", g(4), 4),
         ige(14, 4, "interaction_confirm", { ...g(4), iid: 99 }),
-        { frame: 15, type: "ige", data: { frame: 3, id: 5, type: "interaction_confirm", data: g(4) } },
+        {
+          frame: 15,
+          type: "ige",
+          data: { frame: 3, id: 5, type: "interaction_confirm", data: g(4) },
+        },
       ]),
     );
   });
@@ -109,7 +128,11 @@ describe("codec", () => {
     await roundTrip(
       mk(
         [
-          { frame: 0, type: "full", data: { game: { board: [[null]], handling: { arr: 0, das: 6 }, playing: true } } },
+          {
+            frame: 0,
+            type: "full",
+            data: { game: { board: [[null]], handling: { arr: 0, das: 6 }, playing: true } },
+          },
           {
             frame: 50,
             type: "end",
@@ -131,7 +154,10 @@ describe("codec", () => {
   });
 
   test("missing results and options", async () => {
-    const r: any = mk([{ frame: 1, type: "end", data: { stats: {} } }, key(2, "keydown", "hold", 0)]);
+    const r: any = mk([
+      { frame: 1, type: "end", data: { stats: {} } },
+      key(2, "keydown", "hold", 0),
+    ]);
     delete r.replay.rounds[0][0].replay.results;
     delete r.replay.rounds[0][0].replay.options;
     await roundTrip(r);
@@ -139,7 +165,9 @@ describe("codec", () => {
 
   test("empty and non key rounds", async () => {
     const r: any = mk([]);
-    r.replay.rounds.push([{ id: "u2", replay: { events: [{ frame: 0, type: "start", data: {} }] } }]);
+    r.replay.rounds.push([
+      { id: "u2", replay: { events: [{ frame: 0, type: "start", data: {} }] } },
+    ]);
     r.replay.rounds.push([]);
     r.replay.rounds.push([{ id: "u3", replay: { events: "nope" } }, null]);
     await roundTrip(r);
@@ -197,7 +225,10 @@ describe("codec", () => {
 
 test("concurrent encodes share the compressor pool", async () => {
   const rs = Array.from({ length: 12 }, (_, i) =>
-    mk([key(i, "keydown", "hold", 0), { frame: i + 1, type: "end", data: { n: "x".repeat(i * 500) } }]),
+    mk([
+      key(i, "keydown", "hold", 0),
+      { frame: i + 1, type: "end", data: { n: "x".repeat(i * 500) } },
+    ]),
   );
   const out = await Promise.all(rs.map((r) => encodeReplay(r)));
   out.forEach((o, i) => {

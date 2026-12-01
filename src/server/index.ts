@@ -18,7 +18,8 @@ const authorized = (req: Request) => {
 
 const allIds = db.prepare<{ id: string }, []>(`SELECT id FROM "replays"`);
 const insertMany = db.transaction((rows: NonNullable<ReturnType<typeof parseRows>>) => {
-  for (const r of rows) statements.insertReplay.run(r.id, r.p1_uid, r.p2_uid, r.timestamp, r.format, r.size);
+  for (const r of rows)
+    statements.insertReplay.run(r.id, r.p1_uid, r.p2_uid, r.timestamp, r.format, r.size);
 });
 
 const replayCount = db.prepare<{ n: number; bytes: number }, []>(
@@ -56,7 +57,8 @@ const UNITS = [
 const ago = (ms: number) => {
   const diff = ms - Date.now();
   for (const [unit, size] of UNITS)
-    if (Math.abs(diff) >= size || unit === "minute") return rtf.format(Math.round(diff / size), unit);
+    if (Math.abs(diff) >= size || unit === "minute")
+      return rtf.format(Math.round(diff / size), unit);
   return "";
 };
 
@@ -68,7 +70,9 @@ const statusText = (s: ReturnType<typeof scrapeStatus>) => {
     return `Scrape in progress, started ${time(s.started_at)} (${s.inserted.toLocaleString("en-US")} new so far)`;
   if (s.status === "ok") return `Last scraped ${time(s.finished_at!)}`;
   const failed = `Last scrape failed ${time(s.finished_at ?? s.started_at)}`;
-  return s.last_success_at ? `${failed}. Last successful scrape ${time(s.last_success_at)}` : failed;
+  return s.last_success_at
+    ? `${failed}. Last successful scrape ${time(s.last_success_at)}`
+    : failed;
 };
 
 const homeTemplate = await Bun.file(new URL("./site/index.html", import.meta.url)).text();
@@ -81,7 +85,10 @@ const home = () => {
     .replace("{{replays}}", s.replays.toLocaleString("en-US"))
     .replace(
       "{{gb}}",
-      (s.bytes / 1e9).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+      (s.bytes / 1e9).toLocaleString("en-US", {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+      }),
     );
   return new Response(html, {
     headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" },
@@ -101,10 +108,12 @@ const server = Bun.serve({
       if (!statements.getReplay.get(id)) return new Response("not found", { status: 404 });
       return Response.json(decodeReplay(await fetchObject(id)));
     },
-		"/replay/:id/exists": async (ctx) => {
-			return Response.json({exists: !!statements.getReplay.get(ctx.params.id)})
-		},
-    "/codec/dict-v1.bin": new Response(Bun.file(new URL("../common/codec-dict-v1.bin", import.meta.url))),
+    "/replay/:id/exists": async (ctx) => {
+      return Response.json({ exists: !!statements.getReplay.get(ctx.params.id) });
+    },
+    "/codec/dict-v1.bin": new Response(
+      Bun.file(new URL("../common/codec-dict-v1.bin", import.meta.url)),
+    ),
     "/ingest/ids": {
       GET: (req) => {
         if (!authorized(req)) return new Response("unauthorized", { status: 401 });
@@ -131,7 +140,8 @@ const server = Bun.serve({
         if (!authorized(req)) return new Response("unauthorized", { status: 401 });
         const id = Number(req.params.id);
         const update = parseRunUpdate(await req.json().catch(() => null));
-        if (!Number.isSafeInteger(id) || !update) return new Response("bad update", { status: 400 });
+        if (!Number.isSafeInteger(id) || !update)
+          return new Response("bad update", { status: 400 });
         applyRunUpdate(statements, id, update);
         if (update.status !== "running")
           backupDb().catch((e) => console.error(`db backup failed: ${e}`));

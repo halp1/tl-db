@@ -20,7 +20,8 @@ export const parseRunUpdate = (body: unknown): RunUpdate | null => {
   const { status, inserted, error } = body as Record<string, unknown>;
   if (!isInt(inserted) || inserted < 0) return null;
   if (status === "running" || status === "ok") return { status, inserted };
-  if (status === "failed" && typeof error === "string") return { status, inserted, error: error.slice(0, 500) };
+  if (status === "failed" && typeof error === "string")
+    return { status, inserted, error: error.slice(0, 500) };
   return null;
 };
 
@@ -29,7 +30,8 @@ type RunStatements = typeof import("./db").statements;
 export const applyRunUpdate = (statements: RunStatements, id: number, u: RunUpdate) => {
   const now = Date.now();
   if (u.status === "running") statements.heartbeatRun.run(now, u.inserted, id);
-  else statements.finishRun.run(now, u.status, u.inserted, u.status === "failed" ? u.error : null, id);
+  else
+    statements.finishRun.run(now, u.status, u.inserted, u.status === "failed" ? u.error : null, id);
 };
 
 export const parseRows = (body: unknown): IngestRow[] | null => {

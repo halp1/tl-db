@@ -21,7 +21,11 @@ const remoteStore = async (url: string, token: string): Promise<Store> => {
   const known = new Set((await res.json()) as string[]);
 
   const post = async (path: string, body: unknown) => {
-    const r = await fetch(`${base}${path}`, { method: "POST", headers, body: JSON.stringify(body) });
+    const r = await fetch(`${base}${path}`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(body),
+    });
     if (!r.ok) throw new Error(`POST ${path} ${r.status} ${await r.text()}`);
     return await r.json();
   };
@@ -41,7 +45,8 @@ const remoteStore = async (url: string, token: string): Promise<Store> => {
           });
           if (r.ok) break;
           // a bad token or bad row will not fix itself
-          if (r.status >= 400 && r.status < 500) throw new Error(`POST /ingest ${r.status} ${await r.text()}`);
+          if (r.status >= 400 && r.status < 500)
+            throw new Error(`POST /ingest ${r.status} ${await r.text()}`);
           throw new Error(`POST /ingest ${r.status}`);
         } catch (e) {
           if (attempt >= 6 || (e instanceof Error && / 4\d\d /.test(e.message))) throw e;

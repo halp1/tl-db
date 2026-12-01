@@ -1,4 +1,3 @@
-
 import { Packr } from "msgpackr";
 import zlib from "node:zlib";
 import { readFileSync } from "node:fs";
@@ -461,10 +460,10 @@ const splitReplay = (r: any) => {
   if (!isObj(r) || !isObj(r.replay) || !Array.isArray(r.replay.rounds)) return { cols, body: r };
   const body = { ...r, replay: { ...r.replay } };
   body.replay.rounds = body.replay.rounds.map((rd: unknown) =>
-      Array.isArray(rd)
-        ? rd.map((u) => (isObj(u) && isObj(u.replay) ? { ...u, replay: { ...u.replay } } : u))
-        : rd,
-    );
+    Array.isArray(rd)
+      ? rd.map((u) => (isObj(u) && isObj(u.replay) ? { ...u, replay: { ...u.replay } } : u))
+      : rd,
+  );
 
   eachRoundPlayer(body, (u) => {
     const refs = refsFor(u);
@@ -533,7 +532,12 @@ const joinReplay = (
           ev = {
             frame,
             type: "ige",
-            data: { id, frame: o.frame, type: "interaction_confirm", data: structuredClone(o.data) },
+            data: {
+              id,
+              frame: o.frame,
+              type: "interaction_confirm",
+              data: structuredClone(o.data),
+            },
           };
         } else throw new Error("corrupt entry");
         if (isObj(ev)) trackInteraction(ev, interactions);
