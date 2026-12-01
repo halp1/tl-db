@@ -101,6 +101,9 @@ const server = Bun.serve({
       if (!statements.getReplay.get(id)) return new Response("not found", { status: 404 });
       return Response.json(decodeReplay(await fetchObject(id)));
     },
+		"/replay/:id/exists": async (ctx) => {
+			return Response.json({exists: !!statements.getReplay.get(ctx.params.id)})
+		},
     "/codec/dict-v1.bin": new Response(Bun.file(new URL("../common/codec-dict-v1.bin", import.meta.url))),
     "/ingest/ids": {
       GET: (req) => {
